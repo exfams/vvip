@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mutasi Saldo</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: "Lexend Deca", sans-serif;
+    background: #f5f5f5;
+    color: #333;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg,#2196f3 100%);
+    color: #fff;
+    padding: 20px;
+    padding-top: 15px;
+  }
+
+  .header-logo {
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0.9;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .saldo-section {
+    background: #fff;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 15px;
+  }
+
+  .saldo-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .saldo-label {
+    font-size: 12px;
+    color: #666;
+    font-weight: 500;
+  }
+
+  .saldo-label i {
+    margin-left: 4px;
+    color: #999;
+    cursor: help;
+  }
+
+  .saldo-amount {
+    font-size: 28px;
+    font-weight: 700;
+    color: #2196f3;
+    margin-bottom: 8px;
+  }
+
+  .saldo-date {
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 12px;
+  }
+
+  .saldo-info {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 12px;
+  }
+
+  .info-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .info-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  .icon-masuk {
+    background: #e8f5e9;
+    color: #4caf50;
+  }
+
+  .icon-transaksi {
+    background: #e3f2fd;
+    color: #2196f3;
+  }
+
+  .info-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .info-label {
+    font-size: 11px;
+    color: #999;
+    text-transform: uppercase;
+  }
+
+  .info-value {
+    font-size: 14px;
+    font-weight: 700;
+    color: #333;
+  }
+
+  .btn-tarik {
+    width: 100%;
+    background: #003da5;
+    color: #fff;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .btn-tarik:active {
+    transform: scale(0.98);
+  }
+
+  /* Filter Tabs */
+  .filter-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 12px 20px;
+    background: #fff;
+    overflow-x: auto;
+    justify-content: center;
+    margin-bottom: 10px;
+  }
+
+  .filter-btn {
+    background: #f0f0f0;
+    border: 1px solid #ddd;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: 0.2s;
+    color: #666;
+    font-weight: 500;
+  }
+
+  .filter-btn.active {
+    background: #003da5;
+    color: #fff;
+    border-color: #003da5;
+  }
+
+  /* Tab Navigation */
+  .tab-header {
+    background: #fff;
+    display: flex;
+    justify-content: space-around;
+    padding: 12px 0;
+    border-bottom: 1px solid #e0e0e0;
+    position: relative;
+    margin-bottom: 10px;
+  }
+
+  .tab-btn {
+    color: #666;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 8px 30px;
+    border: none;
+    background: none;
+  }
+
+  .tab-btn.active {
+    color: #003da5;
+  }
+
+  .indicator {
+    position: absolute;
+    bottom: 0;
+    height: 2px;
+    width: calc(50% - 40px);
+    border-radius: 2px;
+    transition: 0.3s;
+  }
+
+  /* Panel */
+  .panel {
+    display: none;
+  }
+
+  .panel.active {
+    display: block;
+  }
+
+  /* Transaksi Section */
+  .transaksi-section {
+    padding: 0 20px;
+  }
+
+  .transaksi-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .lihat-semua {
+    font-size: 11px;
+    color: #003da5;
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .transaksi-list {
+    background: #fff;
+    border-radius: 12px;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .transaksi-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 15px;
+    border-bottom: 1px solid #f0f0f0;
+    align-items: flex-start;
+  }
+
+  .transaksi-item:last-child {
+    border-bottom: none;
+  }
+
+  .transaksi-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .icon-in {
+    background: #fff3cd;
+    color: #ff9800;
+  }
+
+  .icon-out {
+    background: #f3e5f5;
+    color: #9c27b0;
+  }
+
+  .transaksi-info {
+    flex: 1;
+  }
+
+  .transaksi-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 3px;
+  }
+
+  .transaksi-time {
+    font-size: 11px;
+    color: #999;
+  }
+
+  .transaksi-amount {
+    text-align: right;
+  }
+
+  .amount-value {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .plus {
+    color: #4caf50;
+  }
+
+  .minus {
+    color: #e74c3c;
+  }
+
+  .btn-detail {
+    font-size: 10px;
+    background: #f0f0f0;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    color: #666;
+    font-weight: 500;
+  }
+
+  .btn-detail:active {
+    background: #e0e0e0;
+  }
+
+  /* Empty State */
+  .empty-state {
+    background: #fff;
+    border-radius: 12px;
+    padding: 40px 20px;
+    text-align: center;
+    color: #999;
+  }
+
+  .empty-state i {
+    font-size: 48px;
+    margin-bottom: 12px;
+    opacity: 0.4;
+  }
+
+  .empty-state p {
+    font-size: 13px;
+  }
+
+  .loading {
+    background: #fff;
+    border-radius: 12px;
+    padding: 30px;
+    text-align: center;
+    color: #999;
+  }
+
+  /* Bottom Navigation */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-top: 1px solid #e0e0e0;
+  display: flex;
+  justify-content: space-around;
+  padding: 6px 0;
+  z-index: 100;
+}
+
+.nav-item {
+  flex: 1;
+  text-align: center;
+  padding: 8px 0;
+  color: #999;
+  font-size: 10px;
+  cursor: pointer;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: 0.3s;
+}
+
+/* warna active */
+.nav-item.active {
+  color: #1692E0;
+}
+
+.nav-item i {
+  font-size: 22px;
+}
+
+/* -----------------------------
+   Efek bulat timbul untuk KASIR
+-------------------------------- */
+.nav-item.kasir-effect i {
+  width: 60px;
+  height: 60px;
+  line-height: 46px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 
+      0 5px 12px rgba(0,0,0,0.18),
+      inset 0 3px 6px rgba(255,255,255,0.8);
+  font-size: 21px;
+  margin-top: -30px;
+  transition: 0.3s;
+}
+
+/* saat KASIR active → warna icon tetap biru */
+.nav-item.kasir-effect.active i {
+  color: #1692E0;
+}
+
+/* Content padding */
+.content {
+  padding-bottom: 70px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-logo">
+    <i class="fas fa-circle" style="font-size: 20px;"></i>
+    BISNIS
+  </div>
+
+  <div class="saldo-section">
+    <div class="saldo-header">
+      <div class="saldo-label">Total Saldo <i class="fas fa-info-circle"></i></div>
+      <button class="btn-tarik" style="width: auto; padding: 6px 20px; font-size: 12px;">TARIK SALDO</button>
+    </div>
+    <div class="saldo-amount" id="saldo-main">Rp{{saldo_user}}</div>
+    <div class="saldo-date" id="tanggal-sekarang">9 Des 2025</div>
+
+    <div class="saldo-info">
+      <div class="info-item">
+        <div class="info-icon icon-masuk">
+          <i class="fas fa-arrow-down"></i>
+        </div>
+        <div class="info-text">
+          <div class="info-label">Uang Masuk</div>
+          <div class="info-value" id="total-masuk">Rp0</div>
+        </div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon icon-transaksi">
+          <i class="fas fa-exchange-alt"></i>
+        </div>
+        <div class="info-text">
+          <div class="info-label">Total Transaksi</div>
+          <div class="info-value" id="total-trx">0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Filter Tabs -->
+<div class="filter-tabs">
+  <button class="filter-btn active" data-filter="all">Hari ini</button>
+  <button class="filter-btn" data-filter="7">7 Hari</button>
+  <button class="filter-btn" data-filter="30">30 Hari</button>
+</div>
+
+<!-- Tab Navigation -->
+<div class="tab-header">
+  <button class="tab-btn active" data-target="saldo"></button>
+  <div class="indicator" id="indicator"></div>
+</div>
+
+<!-- Content -->
+<div class="content">
+
+  <!-- SALDO Panel -->
+  <div id="saldo" class="panel active">
+    <div class="transaksi-section">
+      <div class="transaksi-title">
+        <span id="transaksi-count">10 Transaksi Terbaru</span>
+        <a href="https://famssspaymobile.shopku.id/akun/?page=saldo_history" class="lihat-semua">LIHAT SEMUA</a>
+      </div>
+      <div class="transaksi-list" id="mutasi-list-saldo"></div>
+    </div>
+  </div>
+
+  <!-- POIN Panel -->
+  <div id="poin" class="panel">
+    <div class="transaksi-section">
+      <div class="transaksi-title">
+        <span id="transaksi-count-poin">Transaksi Poin</span>
+        <a href="#" class="lihat-semua">LIHAT SEMUA</a>
+      </div>
+      <div class="transaksi-list" id="mutasi-list-poin"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="bottom-nav">
+  <a href="bisnis.html" class="nav-item active">
+    <i class="fas fa-store"></i>
+    <span>Bisnis</span>
+  </a>
+
+  <a href="https://famssspaymobile.shopku.id/akun/?page=saldo_history" class="nav-item">
+    <i class="fas fa-exchange-alt"></i>
+    <span>Mutasi</span>
+  </a>
+
+  <a href="kasir.html" class="nav-item kasir-effect">
+    <i class="fas fa-coins"></i>
+    <span>QRIS</span>
+  </a>
+
+  <a href="layanan.html" class="nav-item">
+    <i class="fas fa-box"></i>
+    <span>Layanan</span>
+  </a>
+
+  <a href="toko.html" class="nav-item">
+    <i class="fas fa-shopping-bag"></i>
+    <span>Toko</span>
+  </a>
+</div>
+
+
+
+<script>
+  // Set tanggal hari ini
+  const today = new Date();
+  const days = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+  const dateStr = today.getDate() + ' ' + months[today.getMonth()] + ' ' + today.getFullYear();
+  document.getElementById("tanggal-sekarang").innerText = dateStr;
+
+
+//foother
+const navItems = document.querySelectorAll(".nav-item");
+
+navItems.forEach(item => {
+  item.addEventListener("click", () => {
+    navItems.forEach(i => i.classList.remove("active"));
+    item.classList.add("active");
+  });
+});
+
+
+// fungsi format rupiah
+function formatRupiah(angka) {
+    return angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+// ambil saldo dari HTML ({{saldo_user}} diganti angka oleh backend)
+let saldo = document.getElementById("saldo-main").innerText.replace("Rp", "").trim();
+
+// format ulang
+let saldoFormatted = "Rp" + formatRupiah(saldo);
+
+// tampilkan kembali ke HTML
+document.getElementById("saldo-main").innerText = saldoFormatted;
+
+
+  // Format Poin
+  function formatPoin(number) {
+    return Number(number).toLocaleString("id-ID") + " Poin";
+  }
+
+  // Tab Navigation
+  const tabs = document.querySelectorAll(".tab-btn");
+  const indicator = document.getElementById("indicator");
+  const panels = document.querySelectorAll(".panel");
+
+  function moveIndicator(element) {
+    const rect = element.getBoundingClientRect();
+    indicator.style.left = rect.left + rect.width / 2 - indicator.clientWidth / 2 + "px";
+  }
+
+  tabs.forEach(btn => {
+    btn.addEventListener("click", () => {
+      tabs.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      panels.forEach(panel => panel.classList.remove("active"));
+      const target = btn.dataset.target;
+      document.getElementById(target).classList.add("active");
+
+      moveIndicator(btn);
+      getMutasi(target);
+    });
+  });
+
+  window.addEventListener("load", () => {
+    moveIndicator(tabs[0]);
+    getMutasi("saldo");
+  });
+
+  window.addEventListener("resize", () => {
+    const activeTab = document.querySelector(".tab-btn.active");
+    if (activeTab) moveIndicator(activeTab);
+  });
+
+  // Filter
+  let currentFilter = "all";
+  document.querySelectorAll(".filter-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentFilter = btn.dataset.filter;
+      const activeType = document.querySelector(".panel.active").id;
+      getMutasi(activeType);
+    });
+  });
+
+  // Get Mutasi dari API
+  function getMutasi(tipe = "saldo") {
+    const list = document.getElementById("mutasi-list-" + tipe);
+    list.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i> Memuat...</div>';
+
+    // GANTI dengan token_user dan id_user yang sebenarnya
+    let token_user = "{{token_user}}";
+    let id_user = "{{id_user}}";
+
+    let api = "https://openapi.bukaolshop.net/v1/user/catatan"
+      + "?token=eyJhcHAiOiIxNzA5NTYiLCJhdXRoIjoiMjAyNTAzMTIiLCJzaWduIjoibmVDSjRYXC92R2V6QWJJUjZxaXNUcnc9PSJ9"
+      + "&token_user=" + token_user
+      + "&id_user=" + id_user
+      + "&tipe=" + tipe
+      + "&total_data=100";
+
+    let xhr = new XMLHttpRequest();
+    xhr.open("GET", api, true);
+
+    xhr.onreadystatechange = function () {
+      if (this.readyState == 4) {
+        if (this.status == 200) {
+          try {
+            const res = JSON.parse(this.responseText);
+
+            if (!res.data || res.data.length === 0) {
+              list.innerHTML = `
+                <div class="empty-state">
+                  <i class="fa-solid fa-folder-open"></i>
+                  <p>Tidak ada data mutasi yang ditemukan.</p>
+                </div>`;
+              return;
+            }
+
+            let filtered = res.data;
+            
+            // Filter berdasarkan tanggal
+            if (currentFilter !== "all") {
+              const days = parseInt(currentFilter);
+              const now = new Date();
+              filtered = res.data.filter(item => {
+                const itemDate = new Date(item.tanggal || item.tanggal_poin);
+                const diff = (now - itemDate) / (1000 * 60 * 60 * 24);
+                return diff <= days;
+              });
+            }
+
+            if (filtered.length === 0) {
+              list.innerHTML = `
+                <div class="empty-state">
+                  <i class="fa-solid fa-folder-open"></i>
+                  <p>Tidak ada data mutasi yang ditemukan.</p>
+                </div>`;
+              return;
+            }
+
+            // Calculate totals
+            let totalMasuk = 0;
+            let countTrx = filtered.length;
+
+            list.innerHTML = "";
+
+            filtered.forEach(item => {
+              const rawJumlah = tipe === "saldo" ? item.jumlah_dana : item.jumlah_poin;
+              const jumlah = Number(String(rawJumlah).replace(/[^0-9]/g, ""));
+              const info = tipe === "saldo" ? item.informasi_catatan : item.kategori_poin;
+              const tanggal = tipe === "saldo" ? item.tanggal : item.tanggal_poin;
+              const jenis = item.tipe_jumlah === "tambah" ? "plus" : "minus";
+              const icon = item.tipe_jumlah === "tambah" ? "fa-arrow-down" : "fa-arrow-up";
+              const iconClass = item.tipe_jumlah === "tambah" ? "icon-in" : "icon-out";
+              const sign = item.tipe_jumlah === "tambah" ? "+" : "-";
+
+              if (item.tipe_jumlah === "tambah") {
+                totalMasuk += jumlah;
+              }
+
+              let jumlahFormat = tipe === "saldo" ? formatRupiah(jumlah) : formatPoin(jumlah);
+
+              let html = `
+                <div class="transaksi-item">
+                  <div class="transaksi-icon ${iconClass}">
+                    <i class="fas ${icon}"></i>
+                  </div>
+                  <div class="transaksi-info">
+                    <div class="transaksi-name">${info}</div>
+                    <div class="transaksi-time">${tanggal}</div>
+              `;
+
+              if (item.link_transaksi && item.link_transaksi !== "") {
+                html += `<button class="btn-detail" onclick="window.open('${item.link_transaksi}', '_blank')"><i class="fas fa-eye"></i></button>`;
+              }
+
+              html += `
+                  </div>
+                  <div class="transaksi-amount">
+                    <div class="amount-value ${jenis}">${sign}${jumlahFormat}</div>
+                  </div>
+                </div>`;
+
+              list.innerHTML += html;
+            });
+
+            // Update info
+            if (tipe === "saldo") {
+              document.getElementById("total-masuk").innerText = formatRupiah(totalMasuk);
+              document.getElementById("total-trx").innerText = countTrx;
+              document.getElementById("transaksi-count").innerText = countTrx + " Transaksi Terbaru";
+            } else {
+              document.getElementById("transaksi-count-poin").innerText = countTrx + " Transaksi Poin";
+            }
+
+          } catch (e) {
+            list.innerHTML = `
+              <div class="empty-state">
+                <i class="fas fa-exclamation-circle"></i>
+                <p>Error parsing data</p>
+              </div>`;
+            console.error("Error:", e);
+          }
+        } else {
+          list.innerHTML = `
+            <div class="empty-state">
+              <i class="fas fa-wifi-off"></i>
+              <p>Gagal memuat data</p>
+            </div>`;
+        }
+      }
+    };
+
+    xhr.onerror = function () {
+      list.innerHTML = `
+        <div class="empty-state">
+          <i class="fas fa-exclamation-triangle"></i>
+          <p>Error koneksi ke server</p>
+        </div>`;
+    };
+
+    xhr.send();
+  }
+</script>
+
+</body>
+</html>
